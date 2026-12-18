@@ -1,0 +1,9 @@
+# Save as ~/.config/launchviatunnel/config.toml and substitute your SSH alias and bundle path.
+
+[exit.home]
+hosts = ["server"]
+
+[app.editor]
+bundle = ["/Applications/Example Editor.app"]
+bundle_flags = "chromium"
+launcher_app = "Example Editor via LVT"

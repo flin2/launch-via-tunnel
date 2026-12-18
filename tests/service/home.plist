@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>LAUNCHVIATUNNEL_APPLIED_DIGEST</key>
+		<string>0251954439dfe56b8b0ee65b0a097a013f727252ceeb920b16c92213ece47f3f</string>
+		<key>LAUNCHVIATUNNEL_APPLIED_VERSION</key>
+		<string>1.2.3</string>
+		<key>LAUNCHVIATUNNEL_CHECK_EXECUTABLE</key>
+		<string>/example/bin/check-route</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>launchviatunnel.exit.home</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/example/bin/lvt</string>
+		<string>serve</string>
+		<string>home</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/example/home/Library/Logs/launchviatunnel/home.log</string>
+	<key>StandardOutPath</key>
+	<string>/dev/null</string>
+	<key>ThrottleInterval</key>
+	<integer>15</integer>
+</dict>
+</plist>

@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+uv.lock
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Editor / scratch
+*.swp
+*~
+
+# Logs and local state
+log/
+*.log
+
+# Defensive: never publish dev scratch dirs
+_dev/
+dev/

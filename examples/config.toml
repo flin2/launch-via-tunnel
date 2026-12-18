@@ -1,0 +1,35 @@
+# Save as ~/.config/launchviatunnel/config.toml and substitute your aliases and app locations.
+
+[exit.home]
+kind = "ssh"
+hosts = ["server-vm", "server"]
+socks_port = 17881
+http_port = 17880
+# Before applying, replace check-route with your own trusted check program or remove the check line.
+check = ["check-route", "{host}"]
+
+[exit.office]
+hosts = ["server"]
+socks_port = 17883
+http_port = 17882
+
+[app.editor]
+exit = "home"
+bundle = ["/Applications/Example Editor.app"]
+bundle_flags = "chromium"
+reopen_after_update = false
+launcher_app = "Example Editor via LVT"
+# To try a foreground Finder launcher for a compatible app, uncomment this line and apply.
+# launcher_mode = "gateway"
+# Uncomment this line to use a copy of the app icon with the default LVT badge.
+# icon = "badged"
+
+[app.assistant]
+exit = "office"
+program = ["assistant"]
+# Keep this option only if your program supports it.
+program_args = ["--no-daemon"]
+launcher_command = "assistant-office"
+
+[check]
+url = "https://api.ipify.org"

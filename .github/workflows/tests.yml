@@ -1,0 +1,67 @@
+name: Tests
+
+# The hosted defaults run Linux for development pushes and pull requests, and Linux and macOS for integration, release and manual runs.
+on:
+  push:
+    branches: [work-p, main-p, main]
+    paths-ignore: ["_plan/**", "_private/**", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md"]
+  pull_request:
+    paths-ignore: ["_plan/**", "_private/**", "CHANGELOG.md", "AGENTS.md", "CLAUDE.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ (github.ref == 'refs/heads/main-p' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && 30 || 15 }}
+    # On the private repository, set TESTS_RUNS_ON to a JSON list with one entry per runner for every trigger. Each entry can be a list of labels, such as [["self-hosted", "Linux"]].
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(vars.TESTS_RUNS_ON || ((github.ref == 'refs/heads/main-p' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]')) }}
+    env:
+      FULL_RUN: ${{ (github.ref == 'refs/heads/main-p' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - name: Install project and development tools
+        run: uv sync
+      - name: Record SSH integration tools
+        if: ${{ vars.TESTS_RUNS_ON != '' }}
+        run: |
+          # Match the system-tool search order in the integration fixture.
+          export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+          ssh -V
+          command -v lsof
+      - name: Record macOS version
+        if: ${{ vars.TESTS_RUNS_ON != '' && runner.os == 'macOS' }}
+        run: /usr/bin/sw_vers
+      - name: Run tests
+        env:
+          TMPDIR: /tmp
+          LAUNCHVIATUNNEL_TEST_BASE: /tmp
+        run: |
+          if [ "$FULL_RUN" = true ]; then
+            uv run pytest -q -rsP -n auto --timeout=300
+          else
+            uv run pytest -q -rsP -n auto --timeout=300 -m "not slow"
+          fi
+      - name: Check for remaining test LaunchAgents
+        if: ${{ !cancelled() && vars.TESTS_RUNS_ON != '' && runner.os == 'macOS' }}
+        run: |
+          domain_jobs=$(/bin/launchctl print "gui/$(id -u)")
+          remaining=$(printf '%s\n' "$domain_jobs" | awk '$NF ~ /^launchviatunnel-test\./')
+          if [ -n "$remaining" ]; then
+            printf 'Test LaunchAgents still loaded:\n%s\n' "$remaining"
+            exit 1
+          fi
+      - name: Check lint
+        run: uv run ruff check
+      - name: Check formatting
+        run: uv run ruff format --check

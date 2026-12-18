@@ -1,0 +1,8 @@
+# Save as ~/.config/launchviatunnel/config.toml and substitute your SSH alias and program name.
+
+[exit.office]
+hosts = ["server"]
+
+[app.assistant]
+program = ["assistant"]
+launcher_command = "assistant-office"

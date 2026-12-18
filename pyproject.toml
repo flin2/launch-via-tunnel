@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "launch-via-tunnel"
+description = "Run chosen applications through another machine's network over SSH."
+readme = "README.md"
+authors = [{ name = "Feng Lin" }]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: MacOS :: MacOS X",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Internet :: Proxy Servers",
+]
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+dependencies = []
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/flin2/launch-via-tunnel"
+Documentation = "https://github.com/flin2/launch-via-tunnel#guides"
+Issues = "https://github.com/flin2/launch-via-tunnel/issues"
+Changelog = "https://github.com/flin2/launch-via-tunnel/blob/main/CHANGELOG.md"
+
+[project.scripts]
+lvt = "launchviatunnel.__main__:main"
+launchviatunnel = "launchviatunnel.__main__:main"
+
+[dependency-groups]
+dev = ["pytest", "pytest-timeout", "pytest-xdist", "ruff"]
+
+[tool.hatch.version]
+path = "src/launchviatunnel/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/launchviatunnel"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/examples",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/README.md",
+    "/SECURITY.md",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+testpaths = ["tests"]
+markers = [
+    "sshd: requires a local OpenSSH server",
+    "macos: requires macOS system tools",
+    "live: requires a real application, exit, or update",
+    "slow: takes minutes or uses gigabytes of disk",
+]
